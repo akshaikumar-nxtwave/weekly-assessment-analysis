@@ -1,0 +1,54 @@
+Assessment Date,Week,Levels,Topic,Pattern,Question Count,Duration,Cut off Mark per section,Cut off % per section
+Nov 10,Week 1,L1,"Frontend: Layouts, Website Integration, HTML Hyperlinks, Intro to HTML5, HTML Semantic Elements",MCQs (HTML concepts),20 HTML MCQs,20 Mins,MCQs - 15,MCQs - 75%
+Nov 10,Week 2,L1,"Frontend: Responsive Web Design & Bootstrap Grid, Bootstrap Grid & Navbar, CSS Selectors & Inheritance, CSS Specificity & Cascade ",MCQs (CSS/Bootstrap concepts),20 CSS MCQs,20 mins,MCQs - 15,MCQs - 75%
+Nov 15,Week 3,L1,"Frontend: Developing Layouts, CSS Gradients & Transitions, CSS Transforms & Animations, Sizing Elements & Box Sizing",MCQs (CSS concepts),20 CSS MCQs,20 mins,MCQs - 15,MCQs - 75%
+Nov 15,Week 4,L1,"Frontend: CSS Flexbox, Flexbox & Media Queries, Flexbox Sizing, CSS Grid, CSS Positioning, Tailwind CSS ",MCQs (CSS concepts),20 CSS MCQs,20 mins,MCQs - 15,MCQs - 75%
+Nov 22,Week 5,L2,"Frontend: Introduction to Dynamic Web Applications, Introduction to JS & Variables",MCQs (JS concepts)  + Web coding with JS,"20 JS MCQs
+ 1 Web Coding with JS",80 mins,"MCQs - 15
+Web Coding with JS - 12","MCQs - 75%
+Web Coding with JS - 60%"
+Nov 22,Week 6,L2,"Frontend: Arrays & Objects, Fetch & Callbacks ","MCQs (JS concepts) + Coding - JavaScript (array/object manipulation, fetch & callback problems)","15 JS MCQs
+ 2 JS Coding",45 mins,"MCQs - 11
+JS Coding - 20","MCQs - 75%
+JS Coding - 50%"
+Nov 29,Week 7,L2,"Frontend: Forms Handling, JS Constructor ",MCQs (JS concepts) + Coding - JavaScript (constructor-based problems) + Web coding with JS,"15 JS MCQs
+ 1 JS Coding
+ 1 Web Coding with JS",90 mins,"MCQs - 15
+Web Coding - 12
+JS Coding - 20","MCQs - 75%
+Web Coding - 60%
+JS Coding - 100%"
+Nov 29,Week 8,L2,"Frontend: JS Classes, Promises ",MCQs (JS concepts) + Coding - JavaScript (class-based),"15 JS MCQs
+ 2 JS Coding",45 mins,"MCQs - 11
+JS Coding - 20","MCQs - 75%
+JS Coding - 50%"
+,Week 9,L3,"Frontend: Components and Props
+ Lists & Keys
+ State & Events
+ Conditional Rendering
+",MCQs (React) + IDE Coding React,"20 React MCQs
+ 1 React Coding",90 mins,"MCQs - 15
+IDE Coding(react) - 12","MCQs - 75%
+IDE Coding(react) - 60%"
+,Week 10,L3,"Frontend:  State Hook
+ Effect Hook and Rules of Hook
+ State Hook
+ Making API Calls",MCQs (React) + IDE Coding React,"20 React MCQs
+ 1 React Coding",90 mins,"MCQs - 15
+IDE Coding(react) - 12","MCQs - 75%
+IDE Coding(react) - 60%"
+,Week 11,L3,"Frontend: React Memo 
+ React Lazy 
+ Routing using React Router 
+",MCQs (React) + IDE Coding React,"20 React MCQs
+ 1 React Coding",90 mins,"MCQs - 15
+IDE Coding(react) - 12","MCQs - 75%
+IDE Coding(react) - 60%"
+,Week 12,L3,"Frontend:  Authentication & Authorization 
+ React Context",MCQs (React) + IDE Coding React,"20 React MCQs
+ 1 React Coding",90 mins,"MCQs - 15
+IDE Coding(react) - 12","MCQs - 75%
+IDE Coding(react) - 60%"
+,Week 13 + Week 14,L4,"NextJS Fundamentals, Rendering Strategies, Data Fetching, Routing & Navigation",MCQ,25 MCQs,30 mins,MCQs - 19,MCQs - 75%
+,Week 15,L4,"Performance & Optimization, Authentication & Security, SEO",MCQ,25 MCQs,30 mins,MCQs - 19,MCQs - 75%
+,Week 16,L4,"State Management & Forms, Deployment & Production, Testing",MCQ,25 MCQs,30 mins,MCQs - 19,MCQs - 75%

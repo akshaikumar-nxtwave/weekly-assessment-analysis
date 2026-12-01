@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Weekly Assessment Analysis</title>
+<style>
+  /* Layout: single column report, sections stacked, tables scroll inside their own container. */
+  /* Palette: paper ground, ink text, a deep teal accent, muted amber for caution. */
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --fg: #1d2421;
+    --muted: #5d6762;
+    --line: #dcdfd8;
+    --accent: #0f6b62;
+    --accent-soft: #d9ebe8;
+    --caution: #9a5b00;
+    --caution-soft: #f6e7cc;
+    --track: #e6e9e3;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121614;
+      --surface: #1a201d;
+      --fg: #e7ebe6;
+      --muted: #9aa59f;
+      --line: #2c3530;
+      --accent: #5fc2b5;
+      --accent-soft: #1f3a36;
+      --caution: #e0a94a;
+      --caution-soft: #3a2f18;
+      --track: #252d29;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121614;
+    --surface: #1a201d;
+    --fg: #e7ebe6;
+    --muted: #9aa59f;
+    --line: #2c3530;
+    --accent: #5fc2b5;
+    --accent-soft: #1f3a36;
+    --caution: #e0a94a;
+    --caution-soft: #3a2f18;
+    --track: #252d29;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding-block: 32px 56px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 6px; }
+  h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; margin: 0 0 10px; text-wrap: balance; font-weight: 700; }
+  .lede { color: var(--muted); margin: 0; max-width: 68ch; }
+  h2 { font-size: 20px; margin: 40px 0 12px; font-weight: 650; text-wrap: balance; }
+  h3 { font-size: 16px; margin: 24px 0 8px; font-weight: 600; }
+  p { margin: 0 0 12px; max-width: 70ch; }
+  section { scroll-margin-top: 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  .stat .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .stat .k { font-size: 13px; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 8px 0 16px; }
+  table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--bg); }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .bar { position: relative; height: 10px; background: var(--track); border-radius: 999px; min-width: 120px; overflow: hidden; }
+  .bar > span { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 999px; }
+  .bar.caution > span { background: var(--caution); }
+  .cell-bar { display: flex; align-items: center; gap: 10px; }
+  .cell-bar .pct { font-variant-numeric: tabular-nums; min-width: 40px; text-align: right; }
+
+  .note { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; margin: 16px 0; max-width: 70ch; }
+  .note.caution { background: var(--caution-soft); }
+  .note strong { color: var(--fg); }
+
+  ol.actions, ul.plain { padding-left: 20px; margin: 0 0 12px; max-width: 70ch; }
+  ol.actions li, ul.plain li { margin-bottom: 8px; }
+  code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; background: var(--track); padding: 1px 5px; border-radius: 4px; }
+  .muted { color: var(--muted); }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  .topics { margin: 0 0 8px; padding-left: 20px; } .topics li { margin-bottom: 2px; }
+  h3 { margin: 16px 0 6px; }
+  .topics { margin: 0 0 8px; padding-left: 20px; } .topics li { margin-bottom: 2px; }
+  h3 { margin: 16px 0 6px; }
+  details { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 8px 0; }
+  details summary { cursor: pointer; padding: 12px 14px; font-weight: 600; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details .table-wrap { border: none; margin: 0; border-radius: 0; }
+  .topics { margin: 0 0 8px; padding-left: 20px; } .topics li { margin-bottom: 2px; }
+  h3 { margin: 16px 0 6px; }
+  details { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 8px 0; }
+  details summary { cursor: pointer; padding: 12px 14px; font-weight: 600; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details .table-wrap { border: none; margin: 0; border-radius: 0; }
+  .topics { margin: 0 0 8px; padding-left: 20px; } .topics li { margin-bottom: 2px; }
+  h3 { margin: 16px 0 6px; }
+  .cutoff { margin: 4px 0 14px; }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .stat .v { font-size: 24px; }
+  .note p { margin: 0; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+  nav.toc a { font-size: 13px; color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--surface); }
+  nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .track-title { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 32px 0 0; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Assessment review · Weeks 1–4</p>
+  <h1>Weekly Assessment Analysis</h1>
+  <p class="lede">Results for each week, reported separately. Each week uses the cut-off set for that week. DSA and Frontend are both shown.</p>
+  <nav class="toc" aria-label="Jump to week"><a href="#dsa-w1">DSA W1</a><a href="#dsa-w2">DSA W2</a><a href="#dsa-w3">DSA W3</a><a href="#dsa-w4">DSA W4</a><a href="#fe-w1">Frontend W1</a><a href="#fe-w2">Frontend W2</a><a href="#fe-w3">Frontend W3</a><a href="#fe-w4">Frontend W4</a></nav>
+</header>
+
+<section id="unique">
+<h2>Unique students</h2>
+<p class="muted">Students are counted by email. "Cleared" means cleared that week's cut-off. In the overall row, a student who cleared in any week counts once.</p>
+<h3>Overall Frontend</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Week</th><th class="num">Unique students attempted</th><th class="num">Unique students cleared</th></tr></thead>
+<tbody><tr><td>Week 1</td><td class="num">130</td><td class="num">121</td></tr><tr><td>Week 2</td><td class="num">113</td><td class="num">98</td></tr><tr><td>Week 3</td><td class="num">24</td><td class="num">20</td></tr><tr><td>Week 4</td><td class="num">21</td><td class="num">16</td></tr><tr><td><strong>Overall</strong></td><td class="num"><strong>140</strong></td><td class="num"><strong>131</strong></td></tr></tbody></table></div>
+<h3>Overall DSA</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Week</th><th class="num">Unique students attempted</th><th class="num">Unique students cleared</th></tr></thead>
+<tbody><tr><td>Week 1</td><td class="num">181</td><td class="num">122</td></tr><tr><td>Week 2</td><td class="num">27</td><td class="num">14</td></tr><tr><td>Week 3</td><td class="num">14</td><td class="num">9</td></tr><tr><td>Week 4</td><td class="num">13</td><td class="num">7</td></tr><tr><td><strong>Overall</strong></td><td class="num"><strong>189</strong></td><td class="num"><strong>126</strong></td></tr></tbody></table></div>
+<h3>Overall, both tracks combined</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Week</th><th class="num">Unique students attempted</th><th class="num">Unique students cleared</th></tr></thead>
+<tbody><tr><td>Week 1</td><td class="num">206</td><td class="num">169</td></tr><tr><td>Week 2</td><td class="num">122</td><td class="num">103</td></tr><tr><td>Week 3</td><td class="num">26</td><td class="num">21</td></tr><tr><td>Week 4</td><td class="num">24</td><td class="num">17</td></tr><tr><td><strong>Overall</strong></td><td class="num"><strong>217</strong></td><td class="num"><strong>179</strong></td></tr></tbody></table></div>
+</section>
+
+<h2 class="track-title" style="margin-top:8px">Cut-offs by week</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Track</th><th>Week</th><th>Date</th><th>Cut-off</th><th>Topics</th></tr></thead>
+<tbody>
+<tr><td>DSA</td><td>Week 1</td><td>Nov 10</td><td>MCQ ≥ 15/20 · Coding ≥ 22/40</td><td>Logical Operators &amp; Conditional Statements, Control Statements, Loops &amp; String Methods</td></tr><tr><td>DSA</td><td>Week 2</td><td>Nov 15</td><td>MCQ ≥ 15/20 · Coding ≥ 22/40</td><td>Lists &amp; Functions, Recursion, List Methods &amp; Tuples</td></tr><tr><td>DSA</td><td>Week 3</td><td>Nov 15</td><td>MCQ ≥ 15/20 · Coding ≥ 22/40</td><td>Sets &amp; Set Operations, Dictionaries, Scopes of Python Libraries</td></tr><tr><td>DSA</td><td>Week 4</td><td>Nov 15</td><td>MCQ ≥ 15/20 · Coding ≥ 22/40</td><td>Importance of DSA, Patterns</td></tr><tr><td>Frontend</td><td>Week 1</td><td>Nov 10</td><td>MCQ ≥ 15/20</td><td>Layouts, Website Integration, HTML Hyperlinks, Intro to HTML5, HTML Semantic Elements</td></tr><tr><td>Frontend</td><td>Week 2</td><td>Nov 10</td><td>MCQ ≥ 15/20</td><td>Responsive Web Design &amp; Bootstrap Grid, Bootstrap Grid &amp; Navbar, CSS Selectors &amp; Inheritance, CSS Specificity &amp; Cascade</td></tr><tr><td>Frontend</td><td>Week 3</td><td>Nov 15</td><td>MCQ ≥ 15/20</td><td>Developing Layouts, CSS Gradients &amp; Transitions, CSS Transforms &amp; Animations, Sizing Elements &amp; Box Sizing</td></tr><tr><td>Frontend</td><td>Week 4</td><td>Nov 15</td><td>MCQ ≥ 15/20</td><td>CSS Flexbox, Flexbox &amp; Media Queries, Flexbox Sizing, CSS Grid, CSS Positioning, Tailwind CSS</td></tr>
+</tbody></table></div>
+
+<h2 class="track-title">DSA</h2>
+<section id="dsa-w1">
+<h2>DSA · Week 1 · Nov 10</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 · Coding ≥ 22/40 (55%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>Logical Operators &amp; Conditional Statements</li><li>Control Statements</li><li>Loops &amp; String Methods</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">181</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">85%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">75%</div><div class="k">Cleared coding cut-off</div></div>
+  <div class="stat"><div class="v">67%</div><div class="k">Cleared both</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">16.85 / 20</td><td>153 of 181 at or above cut-off</td></tr>
+<tr><td>Coding average</td><td class="num">29.77 / 40</td><td>135 of 181 at or above cut-off</td></tr>
+<tr><td>Full coding marks</td><td class="num">90</td><td>Scored 40 of 40</td></tr>
+<tr><td>Quit the coding round</td><td class="num">60</td><td>Ended with the Quit button</td></tr>
+<tr><td>Zero on coding</td><td class="num">19</td><td>Scored 0 of 40</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">37</td><td><details><summary>37 candidates</summary><ul class="plain"><li>K Abhinav · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/a6ffbf0b-eb32-4e80-905c-663345dde55f" target="_blank" rel="noopener">Open report</a></li><li>Vangeti srinath reddy · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/62963439-9ef6-4734-9c12-9e530068b418" target="_blank" rel="noopener">Open report</a></li><li>Suryavamshi · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/d3773fb2-0f13-4e75-8593-73041f668291" target="_blank" rel="noopener">Open report</a></li><li>Sabari · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/337c1294-b7bc-4560-8fba-a415d979d2e9" target="_blank" rel="noopener">Open report</a></li><li>Akshay Kumar · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/faff20a1-2963-4fe3-933c-820873441300" target="_blank" rel="noopener">Open report</a></li><li>Rakshitha · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/ef832556-f2ae-493b-86db-82d3f3b47bc7" target="_blank" rel="noopener">Open report</a></li><li>Shaik Moulasa · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/acdd9f2b-819e-459a-b6d6-40af69c9d0d6" target="_blank" rel="noopener">Open report</a></li><li>Sadiya · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/1501ec8f-bec4-4eb9-9695-d48e73c070e6" target="_blank" rel="noopener">Open report</a></li><li>Supraja · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/ff290546-edb8-41b1-aede-7d69e60077d3" target="_blank" rel="noopener">Open report</a></li><li>Beulah Jyothi · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e380e4bd-5396-4b3f-971a-d9592519b835" target="_blank" rel="noopener">Open report</a></li><li>Ragul S · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/a4a26397-b77f-4f4c-a84a-7c7009432f42" target="_blank" rel="noopener">Open report</a></li><li>BOGOJU UMESH CHANDRA · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/08f6baca-f341-4f83-8510-a5a2f5aa16c0" target="_blank" rel="noopener">Open report</a></li><li>Madhankumar · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/a0d56c7d-1b9f-40bf-beb8-b56c1df671ed" target="_blank" rel="noopener">Open report</a></li><li>Shaikh Nadeem · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/c84b0441-2e1c-4c0e-8982-966efdf4a635" target="_blank" rel="noopener">Open report</a></li><li>Puppala Sai Teja · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/04b26c2d-695c-49ad-b132-e84029954891" target="_blank" rel="noopener">Open report</a></li><li>Veer Reddy · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bc0f57b3-3d42-47c3-abf7-9bcd49368076" target="_blank" rel="noopener">Open report</a></li><li>Dhanush Kumar · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e4bbf39a-9fd9-4a2a-8a03-438d9fedde10" target="_blank" rel="noopener">Open report</a></li><li>Narendran · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bbe225d7-6bb6-49e5-be4a-dd9ce548dfda" target="_blank" rel="noopener">Open report</a></li><li>Supriya · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/cb61dc57-0e49-4441-a5f4-e377cb51b2d9" target="_blank" rel="noopener">Open report</a></li><li>Vamshi · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/b7414cce-39f0-441b-bcfd-1a2100ca827c" target="_blank" rel="noopener">Open report</a></li><li>Jerin · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/eec6ae2b-f372-4091-ac5c-9af2c404036c" target="_blank" rel="noopener">Open report</a></li><li>Suchita Nawale · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/f660bac6-7c2c-46ac-81ba-a54f2470fe73" target="_blank" rel="noopener">Open report</a></li><li>Guna Venkat Satish · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/25cfaa3a-177a-4a60-a7d0-01901f773ebb" target="_blank" rel="noopener">Open report</a></li><li>Sujitha · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/fbb89c94-65db-4646-bdd4-02ba29e2987f" target="_blank" rel="noopener">Open report</a></li><li>Pavan · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bb759b10-a207-4c8c-8d5f-19d134ce2377" target="_blank" rel="noopener">Open report</a></li><li>Mohan Reddy · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/02804f1d-dfb1-46b7-b178-77b6f4d8c042" target="_blank" rel="noopener">Open report</a></li><li>Munja pavan · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/16e01032-52af-45cc-b1e0-de254ac4eb2a" target="_blank" rel="noopener">Open report</a></li><li>Indhumathi guduri · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/48dac72d-e2f8-43d9-a4cd-6804f21a8e9e" target="_blank" rel="noopener">Open report</a></li><li>Sushmitha · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e8d42b81-72d0-4dd0-96dd-042c0dc68db0" target="_blank" rel="noopener">Open report</a></li><li>Saddab · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bbc63eca-3c42-4ca9-8e27-8c756f32cd4a" target="_blank" rel="noopener">Open report</a></li><li>Bodigala Mokshiitta · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/4576209c-ad1d-4a99-9f53-204bf3862574" target="_blank" rel="noopener">Open report</a></li><li>Thimmaraju · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/0026929a-5452-4bea-926c-b6d511a7983e" target="_blank" rel="noopener">Open report</a></li><li>Bharath · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e2e2ea28-f2d5-428d-91d2-1f9a74bfd6d0" target="_blank" rel="noopener">Open report</a></li><li>RAGHU VARMA · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/f9bad68b-166e-450e-bf44-5411c2ce6a11" target="_blank" rel="noopener">Open report</a></li><li>Anila Govind Mugale · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/63c02ced-bb98-4509-8949-40eb25a82518" target="_blank" rel="noopener">Open report</a></li><li>Vamsi · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e0f51458-e5f5-4e32-8bd7-18373ad29537" target="_blank" rel="noopener">Open report</a></li><li>Lisha · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/042b3a36-51ea-4913-a83d-43c5ddff6c9a" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">10</td><td><details><summary>10 candidates</summary><ul class="plain"><li>Rupani Ramesh · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/ef805f98-e3a8-46d2-b8d3-3bfab4792cb0" target="_blank" rel="noopener">Open report</a></li><li>Urvi Kasbe · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/20362e27-b7ba-4158-9cbf-f7150a63e11c" target="_blank" rel="noopener">Open report</a></li><li>Yasaswy · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/31613fb3-c636-4286-a7dc-e0b990331a13" target="_blank" rel="noopener">Open report</a></li><li>SOMANA BALA BHASKARUDU · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/5cf5717a-4aca-4887-9d36-0ce45b96365b" target="_blank" rel="noopener">Open report</a></li><li>Abhishek Kumar · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/cd9eed4e-0bcd-46bf-acb3-051261d603b9" target="_blank" rel="noopener">Open report</a></li><li>Chaitanya · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/82bea713-3ee9-47dc-a9d2-03e415d5cfbb" target="_blank" rel="noopener">Open report</a></li><li>Sinaz Afrin · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/26e5f64e-bb02-4548-a7c4-43ff1ae19bfd" target="_blank" rel="noopener">Open report</a></li><li>Bunny · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/1db01010-6636-40b3-af86-c4e45b8ffe02" target="_blank" rel="noopener">Open report</a></li><li>Sanjay · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/4d4c3563-10c4-435e-9d76-14517c958d23" target="_blank" rel="noopener">Open report</a></li><li>Manikandan · <a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/79630cbe-60c7-4fb9-89f8-1198019fd588" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+</tbody></table></div>
+<div class="note"><p><strong>Coding is the bottleneck.</strong> 60 candidates quit the coding round early and averaged 21 of 40 (median 26). 14 candidates finished with full marks in under 10 minutes; the fastest took about 6.4 minutes, so check for leaked questions. The average coding attempt took about 24 minutes against a 70-minute paper.</p></div>
+</section><section id="dsa-w2">
+<h2>DSA · Week 2 · Nov 15</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 · Coding ≥ 22/40 (55%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>Lists &amp; Functions</li><li>Recursion</li><li>List Methods &amp; Tuples</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">27</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">67%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">56%</div><div class="k">Cleared coding cut-off</div></div>
+  <div class="stat"><div class="v">52%</div><div class="k">Cleared both</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">15.59 / 20</td><td>18 of 27 at or above cut-off</td></tr>
+<tr><td>Coding average</td><td class="num">26.85 / 40</td><td>15 of 27 at or above cut-off</td></tr>
+<tr><td>Full coding marks</td><td class="num">8</td><td>Scored 40 of 40</td></tr>
+<tr><td>Quit the coding round</td><td class="num">16</td><td>Ended with the Quit button</td></tr>
+<tr><td>Zero on coding</td><td class="num">2</td><td>Scored 0 of 40</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">3</td><td><details><summary>3 candidates</summary><ul class="plain"><li>Sushmitha · <a href="https://config.topin.tech/candidate-statistics/65cfa346-77df-4eae-8bc5-d2e357ba35e4/e8d42b81-72d0-4dd0-96dd-042c0dc68db0" target="_blank" rel="noopener">Open report</a></li><li>Siddheshwar · <a href="https://config.topin.tech/candidate-statistics/65cfa346-77df-4eae-8bc5-d2e357ba35e4/dc550e1c-7ce8-45e5-a30b-bd8ce9e8565e" target="_blank" rel="noopener">Open report</a></li><li>G.Pragadeesh · <a href="https://config.topin.tech/candidate-statistics/65cfa346-77df-4eae-8bc5-d2e357ba35e4/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">0</td><td>None</td></tr>
+</tbody></table></div>
+<div class="note"><p>Samples this small (27 attempts) are not reliable for trends. 16 of 26 coders quit early, and 18 of 26 scored below 40. Check the paper for difficulty and the proctoring setup.</p></div>
+</section><section id="dsa-w3">
+<h2>DSA · Week 3 · Nov 15</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 · Coding ≥ 22/40 (55%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>Sets &amp; Set Operations</li><li>Dictionaries</li><li>Scopes of Python Libraries</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">14</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">64%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">86%</div><div class="k">Cleared coding cut-off</div></div>
+  <div class="stat"><div class="v">64%</div><div class="k">Cleared both</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">15.36 / 20</td><td>9 of 14 at or above cut-off</td></tr>
+<tr><td>Coding average</td><td class="num">35.08 / 40</td><td>12 of 14 at or above cut-off</td></tr>
+<tr><td>Full coding marks</td><td class="num">5</td><td>Scored 40 of 40</td></tr>
+<tr><td>Quit the coding round</td><td class="num">7</td><td>Ended with the Quit button</td></tr>
+<tr><td>Zero on coding</td><td class="num">0</td><td>Scored 0 of 40</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">3</td><td><details><summary>3 candidates</summary><ul class="plain"><li>G.Pragadeesh · <a href="https://config.topin.tech/candidate-statistics/0022ffac-fdfb-4ca2-a268-632c3ad4b455/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></li><li>Deepthi Naga jyothi · <a href="https://config.topin.tech/candidate-statistics/0022ffac-fdfb-4ca2-a268-632c3ad4b455/18271a69-e946-41bc-92f7-6de1a0ae2911" target="_blank" rel="noopener">Open report</a></li><li>Samir · <a href="https://config.topin.tech/candidate-statistics/0022ffac-fdfb-4ca2-a268-632c3ad4b455/0df3e243-bf48-4bd1-acf8-6673f5c4fbd1" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">0</td><td>None</td></tr>
+</tbody></table></div>
+<div class="note"><p>Small sample (14 attempts). Coding passes are high, but the MCQ pass rate is lower. Read as indicative only.</p></div>
+</section><section id="dsa-w4">
+<h2>DSA · Week 4 · Nov 15</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 · Coding ≥ 22/40 (55%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>Importance of DSA</li><li>Patterns</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">13</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">54%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">69%</div><div class="k">Cleared coding cut-off</div></div>
+  <div class="stat"><div class="v">54%</div><div class="k">Cleared both</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">13.85 / 20</td><td>7 of 13 at or above cut-off</td></tr>
+<tr><td>Coding average</td><td class="num">30.91 / 40</td><td>9 of 13 at or above cut-off</td></tr>
+<tr><td>Full coding marks</td><td class="num">7</td><td>Scored 40 of 40</td></tr>
+<tr><td>Quit the coding round</td><td class="num">2</td><td>Ended with the Quit button</td></tr>
+<tr><td>Zero on coding</td><td class="num">2</td><td>Scored 0 of 40</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">2</td><td><details><summary>2 candidates</summary><ul class="plain"><li>G.Pragadeesh · <a href="https://config.topin.tech/candidate-statistics/89e833fd-a45d-477b-a6ed-95a7bb1cd90d/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></li><li>Ashwini M · <a href="https://config.topin.tech/candidate-statistics/89e833fd-a45d-477b-a6ed-95a7bb1cd90d/d54b49e4-9ad1-4314-908f-80041b58f55c" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">0</td><td>None</td></tr>
+</tbody></table></div>
+<div class="note"><p>Small sample (13 attempts). Half of the attempters cleared both sections. Read as indicative only.</p></div>
+</section>
+<h2 class="track-title">Frontend</h2>
+<section id="fe-w1">
+<h2>Frontend · Week 1 · Nov 10</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 (75%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>Layouts</li><li>Website Integration</li><li>HTML Hyperlinks</li><li>Intro to HTML5</li><li>HTML Semantic Elements</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">130</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">93%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">17.6</div><div class="k">Average score out of 20</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">17.6 / 20</td><td>121 of 130 at or above cut-off</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">7</td><td><details><summary>7 candidates</summary><ul class="plain"><li>Gurram Pranitha · <a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/245f453a-2183-4069-8542-b1e2d2edf9be" target="_blank" rel="noopener">Open report</a></li><li>Dharani · <a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/11545f8f-8573-48a3-aa19-b5009d2a45f1" target="_blank" rel="noopener">Open report</a></li><li>Sabari · <a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/337c1294-b7bc-4560-8fba-a415d979d2e9" target="_blank" rel="noopener">Open report</a></li><li>RAGHU VARMA · <a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/f9bad68b-166e-450e-bf44-5411c2ce6a11" target="_blank" rel="noopener">Open report</a></li><li>Sanjana · <a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/3c02fd7c-4e4a-4f6f-8e6d-d415d7681b51" target="_blank" rel="noopener">Open report</a></li><li>Amarnath · <a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/612c98cc-968a-4e4a-8076-9fe22292511a" target="_blank" rel="noopener">Open report</a></li><li>Kande Sailaja · <a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/09a9b8ae-2315-4a42-a1c2-3e11c52b9a5d" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">0</td><td>None</td></tr>
+</tbody></table></div>
+<div class="note"><p>Highest pass rate of the four Frontend weeks. Integrity flags are rare: 7 of 130 candidates had one flag and none had two or more.</p></div>
+</section><section id="fe-w2">
+<h2>Frontend · Week 2 · Nov 10</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 (75%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>Responsive Web Design &amp; Bootstrap Grid</li><li>Bootstrap Grid &amp; Navbar</li><li>CSS Selectors &amp; Inheritance</li><li>CSS Specificity &amp; Cascade</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">113</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">87%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">16.98</div><div class="k">Average score out of 20</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">16.98 / 20</td><td>98 of 113 at or above cut-off</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">6</td><td><details><summary>6 candidates</summary><ul class="plain"><li>Hemalakshmi · <a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/725bcffc-42c9-40d4-931b-ceb43aa8607c" target="_blank" rel="noopener">Open report</a></li><li>Abhilash · <a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/c673f346-5611-4de9-95d8-ee8863b38521" target="_blank" rel="noopener">Open report</a></li><li>Shaikh Nadeem · <a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/c84b0441-2e1c-4c0e-8982-966efdf4a635" target="_blank" rel="noopener">Open report</a></li><li>Bhargavi · <a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/843de403-5cfb-44ca-8c7e-8e51575566d3" target="_blank" rel="noopener">Open report</a></li><li>Santhosh Kumar · <a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/d5acebb6-b135-4558-b0d7-b65d2e1eb940" target="_blank" rel="noopener">Open report</a></li><li>RAGHU VARMA · <a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/f9bad68b-166e-450e-bf44-5411c2ce6a11" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">0</td><td>None</td></tr>
+</tbody></table></div>
+<div class="note"><p>Pass rate dropped from Week 1. 111 of the 130 Week 1 attempters returned for this week.</p></div>
+</section><section id="fe-w3">
+<h2>Frontend · Week 3 · Nov 15</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 (75%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>Developing Layouts</li><li>CSS Gradients &amp; Transitions</li><li>CSS Transforms &amp; Animations</li><li>Sizing Elements &amp; Box Sizing</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">24</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">83%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">16.46</div><div class="k">Average score out of 20</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">16.46 / 20</td><td>20 of 24 at or above cut-off</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">2</td><td><details><summary>2 candidates</summary><ul class="plain"><li>G.Pragadeesh · <a href="https://config.topin.tech/candidate-statistics/44d0f3a7-6b17-4427-990f-0e340291e2d7/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></li><li>Ashwini M · <a href="https://config.topin.tech/candidate-statistics/44d0f3a7-6b17-4427-990f-0e340291e2d7/d54b49e4-9ad1-4314-908f-80041b58f55c" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">0</td><td>None</td></tr>
+</tbody></table></div>
+<div class="note"><p>Small sample (24 attempts). Read as indicative only.</p></div>
+</section><section id="fe-w4">
+<h2>Frontend · Week 4 · Nov 15</h2>
+<p class="cutoff"><span class="muted">Cut-off used:</span> <strong>MCQ ≥ 15/20 (75%)</strong></p>
+<h3>Topics</h3>
+<ul class="plain topics"><li>CSS Flexbox</li><li>Flexbox &amp; Media Queries</li><li>Flexbox Sizing</li><li>CSS Grid</li><li>CSS Positioning</li><li>Tailwind CSS</li></ul>
+<div class="stats">
+  <div class="stat"><div class="v">21</div><div class="k">Attempted</div></div>
+  <div class="stat"><div class="v">76%</div><div class="k">Cleared MCQ cut-off</div></div>
+  <div class="stat"><div class="v">15.38</div><div class="k">Average score out of 20</div></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>MCQ average</td><td class="num">15.38 / 20</td><td>16 of 21 at or above cut-off</td></tr>
+<tr><td>Integrity flag (1)</td><td class="num">1</td><td><details><summary>1 candidate</summary><ul class="plain"><li>Manish · <a href="https://config.topin.tech/candidate-statistics/b0571f94-a638-4a68-b5f4-e1a86bdfb9e8/e0fd3e1d-bbec-4973-a243-714479284eee" target="_blank" rel="noopener">Open report</a></li></ul></details></td></tr>
+<tr><td>Integrity flags (2+)</td><td class="num">0</td><td>None</td></tr>
+</tbody></table></div>
+<div class="note"><p>Small sample (21 attempts). Pass rate is the lowest of the four Frontend weeks; average score 15.4 of 20.</p></div>
+</section>
+
+<section id="integrity">
+<h2>Integrity</h2>
+<p class="muted">A flag is raised for any one of: face not detected 3 or more times, multiple faces at least once, left the window 2 or more times, audio violations 5 or more, fullscreen violated, or dual monitor. Each candidate is counted once per week, with the number of flags they triggered.</p>
+<div class="dropdowns">
+<details>
+<summary>DSA · Week 1 · Nov 10 · 47 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>Rupani Ramesh</td><td class="num">3</td><td>face not detected ×4; left window ×4; fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/ef805f98-e3a8-46d2-b8d3-3bfab4792cb0" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Urvi Kasbe</td><td class="num">3</td><td>face not detected ×4; left window ×2; audio ×54</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/20362e27-b7ba-4158-9cbf-f7150a63e11c" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Yasaswy</td><td class="num">2</td><td>face not detected ×3; left window ×3</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/31613fb3-c636-4286-a7dc-e0b990331a13" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>SOMANA BALA BHASKARUDU</td><td class="num">2</td><td>multiple faces ×1; fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/5cf5717a-4aca-4887-9d36-0ce45b96365b" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Abhishek Kumar</td><td class="num">2</td><td>multiple faces ×1; fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/cd9eed4e-0bcd-46bf-acb3-051261d603b9" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Chaitanya</td><td class="num">2</td><td>multiple faces ×1; left window ×3</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/82bea713-3ee9-47dc-a9d2-03e415d5cfbb" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sinaz Afrin</td><td class="num">2</td><td>left window ×2; fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/26e5f64e-bb02-4548-a7c4-43ff1ae19bfd" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Bunny</td><td class="num">2</td><td>left window ×2; fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/1db01010-6636-40b3-af86-c4e45b8ffe02" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sanjay</td><td class="num">2</td><td>face not detected ×4; fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/4d4c3563-10c4-435e-9d76-14517c958d23" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Manikandan</td><td class="num">2</td><td>left window ×2; fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/79630cbe-60c7-4fb9-89f8-1198019fd588" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>K Abhinav</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/a6ffbf0b-eb32-4e80-905c-663345dde55f" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Vangeti srinath reddy</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/62963439-9ef6-4734-9c12-9e530068b418" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Suryavamshi</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/d3773fb2-0f13-4e75-8593-73041f668291" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sabari</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/337c1294-b7bc-4560-8fba-a415d979d2e9" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Akshay Kumar</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/faff20a1-2963-4fe3-933c-820873441300" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Rakshitha</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/ef832556-f2ae-493b-86db-82d3f3b47bc7" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Shaik Moulasa</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/acdd9f2b-819e-459a-b6d6-40af69c9d0d6" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sadiya</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/1501ec8f-bec4-4eb9-9695-d48e73c070e6" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Supraja</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/ff290546-edb8-41b1-aede-7d69e60077d3" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Beulah Jyothi</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e380e4bd-5396-4b3f-971a-d9592519b835" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Ragul S</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/a4a26397-b77f-4f4c-a84a-7c7009432f42" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>BOGOJU UMESH CHANDRA</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/08f6baca-f341-4f83-8510-a5a2f5aa16c0" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Madhankumar</td><td class="num">1</td><td>face not detected ×7</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/a0d56c7d-1b9f-40bf-beb8-b56c1df671ed" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Shaikh Nadeem</td><td class="num">1</td><td>face not detected ×3</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/c84b0441-2e1c-4c0e-8982-966efdf4a635" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Puppala Sai Teja</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/04b26c2d-695c-49ad-b132-e84029954891" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Veer Reddy</td><td class="num">1</td><td>face not detected ×3</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bc0f57b3-3d42-47c3-abf7-9bcd49368076" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Dhanush Kumar</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e4bbf39a-9fd9-4a2a-8a03-438d9fedde10" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Narendran</td><td class="num">1</td><td>left window ×4</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bbe225d7-6bb6-49e5-be4a-dd9ce548dfda" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Supriya</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/cb61dc57-0e49-4441-a5f4-e377cb51b2d9" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Vamshi</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/b7414cce-39f0-441b-bcfd-1a2100ca827c" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Jerin</td><td class="num">1</td><td>face not detected ×3</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/eec6ae2b-f372-4091-ac5c-9af2c404036c" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Suchita Nawale</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/f660bac6-7c2c-46ac-81ba-a54f2470fe73" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Guna Venkat Satish</td><td class="num">1</td><td>face not detected ×5</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/25cfaa3a-177a-4a60-a7d0-01901f773ebb" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sujitha</td><td class="num">1</td><td>face not detected ×5</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/fbb89c94-65db-4646-bdd4-02ba29e2987f" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Pavan</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bb759b10-a207-4c8c-8d5f-19d134ce2377" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Mohan Reddy</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/02804f1d-dfb1-46b7-b178-77b6f4d8c042" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Munja pavan</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/16e01032-52af-45cc-b1e0-de254ac4eb2a" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Indhumathi guduri</td><td class="num">1</td><td>multiple faces ×8</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/48dac72d-e2f8-43d9-a4cd-6804f21a8e9e" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sushmitha</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e8d42b81-72d0-4dd0-96dd-042c0dc68db0" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Saddab</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/bbc63eca-3c42-4ca9-8e27-8c756f32cd4a" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Bodigala Mokshiitta</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/4576209c-ad1d-4a99-9f53-204bf3862574" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Thimmaraju</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/0026929a-5452-4bea-926c-b6d511a7983e" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Bharath</td><td class="num">1</td><td>face not detected ×5</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e2e2ea28-f2d5-428d-91d2-1f9a74bfd6d0" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>RAGHU VARMA</td><td class="num">1</td><td>left window ×3</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/f9bad68b-166e-450e-bf44-5411c2ce6a11" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Anila Govind Mugale</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/63c02ced-bb98-4509-8949-40eb25a82518" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Vamsi</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/e0f51458-e5f5-4e32-8bd7-18373ad29537" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Lisha</td><td class="num">1</td><td>face not detected ×11</td><td><a href="https://config.topin.tech/candidate-statistics/8a514006-e295-42d7-8f97-26519a0c82fe/042b3a36-51ea-4913-a83d-43c5ddff6c9a" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details><details>
+<summary>DSA · Week 2 · Nov 15 · 3 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>Sushmitha</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/65cfa346-77df-4eae-8bc5-d2e357ba35e4/e8d42b81-72d0-4dd0-96dd-042c0dc68db0" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Siddheshwar</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/65cfa346-77df-4eae-8bc5-d2e357ba35e4/dc550e1c-7ce8-45e5-a30b-bd8ce9e8565e" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>G.Pragadeesh</td><td class="num">1</td><td>face not detected ×15</td><td><a href="https://config.topin.tech/candidate-statistics/65cfa346-77df-4eae-8bc5-d2e357ba35e4/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details><details>
+<summary>DSA · Week 3 · Nov 15 · 3 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>G.Pragadeesh</td><td class="num">1</td><td>face not detected ×16</td><td><a href="https://config.topin.tech/candidate-statistics/0022ffac-fdfb-4ca2-a268-632c3ad4b455/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Deepthi Naga jyothi</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/0022ffac-fdfb-4ca2-a268-632c3ad4b455/18271a69-e946-41bc-92f7-6de1a0ae2911" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Samir</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/0022ffac-fdfb-4ca2-a268-632c3ad4b455/0df3e243-bf48-4bd1-acf8-6673f5c4fbd1" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details><details>
+<summary>DSA · Week 4 · Nov 15 · 2 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>G.Pragadeesh</td><td class="num">1</td><td>face not detected ×10</td><td><a href="https://config.topin.tech/candidate-statistics/89e833fd-a45d-477b-a6ed-95a7bb1cd90d/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Ashwini M</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/89e833fd-a45d-477b-a6ed-95a7bb1cd90d/d54b49e4-9ad1-4314-908f-80041b58f55c" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details><details>
+<summary>Frontend · Week 1 · Nov 10 · 7 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>Gurram Pranitha</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/245f453a-2183-4069-8542-b1e2d2edf9be" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Dharani</td><td class="num">1</td><td>multiple faces ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/11545f8f-8573-48a3-aa19-b5009d2a45f1" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sabari</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/337c1294-b7bc-4560-8fba-a415d979d2e9" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>RAGHU VARMA</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/f9bad68b-166e-450e-bf44-5411c2ce6a11" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Sanjana</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/3c02fd7c-4e4a-4f6f-8e6d-d415d7681b51" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Amarnath</td><td class="num">1</td><td>audio ×10</td><td><a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/612c98cc-968a-4e4a-8076-9fe22292511a" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Kande Sailaja</td><td class="num">1</td><td>fullscreen violated</td><td><a href="https://config.topin.tech/candidate-statistics/8d7cbd90-25b4-4c43-bc15-bf4d9f3bf4d8/09a9b8ae-2315-4a42-a1c2-3e11c52b9a5d" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details><details>
+<summary>Frontend · Week 2 · Nov 10 · 6 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>Hemalakshmi</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/725bcffc-42c9-40d4-931b-ceb43aa8607c" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Abhilash</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/c673f346-5611-4de9-95d8-ee8863b38521" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Shaikh Nadeem</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/c84b0441-2e1c-4c0e-8982-966efdf4a635" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Bhargavi</td><td class="num">1</td><td>face not detected ×3</td><td><a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/843de403-5cfb-44ca-8c7e-8e51575566d3" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Santhosh Kumar</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/d5acebb6-b135-4558-b0d7-b65d2e1eb940" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>RAGHU VARMA</td><td class="num">1</td><td>left window ×2</td><td><a href="https://config.topin.tech/candidate-statistics/fe94c55d-dcb4-4ac1-ac63-269e9ae700bc/f9bad68b-166e-450e-bf44-5411c2ce6a11" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details><details>
+<summary>Frontend · Week 3 · Nov 15 · 2 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>G.Pragadeesh</td><td class="num">1</td><td>face not detected ×5</td><td><a href="https://config.topin.tech/candidate-statistics/44d0f3a7-6b17-4427-990f-0e340291e2d7/0b05fa4d-4dd0-43ae-b88e-25b99af4f0a1" target="_blank" rel="noopener">Open report</a></td></tr><tr><td>Ashwini M</td><td class="num">1</td><td>face not detected ×3</td><td><a href="https://config.topin.tech/candidate-statistics/44d0f3a7-6b17-4427-990f-0e340291e2d7/d54b49e4-9ad1-4314-908f-80041b58f55c" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details><details>
+<summary>Frontend · Week 4 · Nov 15 · 1 flagged candidates</summary>
+<div class="table-wrap"><table>
+<thead><tr><th>Candidate</th><th class="num">Flags</th><th>What triggered</th><th>Report</th></tr></thead>
+<tbody><tr><td>Manish</td><td class="num">1</td><td>multiple faces ×1</td><td><a href="https://config.topin.tech/candidate-statistics/b0571f94-a638-4a68-b5f4-e1a86bdfb9e8/e0fd3e1d-bbec-4973-a243-714479284eee" target="_blank" rel="noopener">Open report</a></td></tr></tbody></table></div>
+</details>
+</div>
+</section>
+<section id="main-exam">
+<h2>Main exam and weekly assessments</h2>
+<p class="muted">Main exam results are the DSA and Frontend competency files, matched to weekly attempts by student ID.</p>
+<h3>Main exam takers</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Exam</th><th class="num">Students attempted</th><th class="num">Qualified</th><th class="num">Not qualified</th></tr></thead>
+<tbody>
+<tr><td>DSA main exam</td><td class="num">607</td><td class="num">90 (15%)</td><td class="num">517</td></tr>
+<tr><td>Frontend main exam</td><td class="num">496</td><td class="num">248 (50%)</td><td class="num">248</td></tr>
+<tr><td><strong>Unique students, both exams</strong></td><td class="num"><strong>768</strong></td><td class="num" colspan="2">335 students took both exams</td></tr>
+</tbody></table></div>
+
+<h3>Weekly attempters who also took the main exam</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Track</th><th class="num">Unique weekly attempters (W1–4)</th><th class="num">Also took main exam</th><th class="num">Weekly only</th><th class="num">Qualified (of those in main)</th><th class="num">Not qualified (of those in main)</th></tr></thead>
+<tbody>
+<tr><td>DSA</td><td class="num">189</td><td class="num">93</td><td class="num">96</td><td class="num">8</td><td class="num">85</td></tr>
+<tr><td>Frontend</td><td class="num">140</td><td class="num">64</td><td class="num">76</td><td class="num">32</td><td class="num">32</td></tr>
+<tr><td><strong>Both tracks combined</strong></td><td class="num"><strong>217</strong></td><td class="num"><strong>120</strong></td><td class="num"><strong>97</strong></td><td class="num">–</td><td class="num">–</td></tr>
+</tbody></table></div>
+
+<h3>Weekly attempters who also took the main exam, by week</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Week</th><th class="num">DSA attempted</th><th class="num">DSA also in main</th><th class="num">Frontend attempted</th><th class="num">Frontend also in main</th></tr></thead>
+<tbody><tr><td>Week 1</td><td class="num">181</td><td class="num">92</td><td class="num">130</td><td class="num">62</td></tr><tr><td>Week 2</td><td class="num">27</td><td class="num">10</td><td class="num">113</td><td class="num">54</td></tr><tr><td>Week 3</td><td class="num">14</td><td class="num">2</td><td class="num">24</td><td class="num">5</td></tr><tr><td>Week 4</td><td class="num">13</td><td class="num">2</td><td class="num">21</td><td class="num">5</td></tr></tbody></table></div>
+</section>
+<section id="attendance">
+  <h2>Attendance</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Track</th><th class="num">W1</th><th class="num">W2</th><th class="num">W3</th><th class="num">W4</th><th>Carry-over</th></tr></thead>
+    <tbody>
+      <tr><td>DSA</td><td class="num">181</td><td class="num">27</td><td class="num">14</td><td class="num">13</td><td>20 of 181 returned for W2. 10 attempted all four weeks.</td></tr>
+      <tr><td>Frontend</td><td class="num">130</td><td class="num">113</td><td class="num">24</td><td class="num">21</td><td>111 of 130 returned for W2. 14 attempted all four weeks.</td></tr>
+    </tbody></table></div>
+  <p class="muted">Week 1 invitations went out on Nov 9. Weeks 2 to 4 invitations went out on Nov 13.</p>
+</section>
+
+</div>
+</body>
+</html>

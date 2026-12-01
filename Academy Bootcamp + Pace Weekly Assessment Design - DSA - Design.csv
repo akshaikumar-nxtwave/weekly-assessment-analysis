@@ -1,0 +1,71 @@
+Assessment Date,Week,Levels,Topic,Pattern,Question Count,Duration,Cut off Mark per section,Cut off % per section
+Nov 10,Week 1,L1,"DSA: Logical Operators & Conditional Statements, Control Statements, Loops & String Methods ",MCQs (DSA concepts) + Coding - Problem Solving (conditional logic & loop-based string problems),"20 DSA MCQs
+DSA Coding: 2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+Nov 15,Week 2,L1,"DSA: Lists & Functions, Recursion, List Methods & Tuples ",MCQs (DSA concepts) + Coding - Problem Solving (list manipulation & simple recursion problems),"20 DSA MCQs
+DSA Coding: 2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+Nov 15,Week 3,L1,"DSA: Sets & Set Operations, Dictionaries, Scopes of Python Libraries ",MCQs (DSA concepts),"20 DSA MCQs
+DSA Coding: 2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+Nov 15,Week 4,L2,"DSA: Importance of DSA, Patterns",MCQs (DSA concepts) + Coding - Problem Solving (pattern-printing problems),"20 DSA MCQs
+DSA Coding: 2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+Nov 22,Week 5,L2,"DSA: Complexity Analysis, Python Data Structures & Utilities ",MCQs (DSA concepts) + Coding - Problem Solving (complexity & utility-based problems),"20 DSA MCQs
+DSA Coding: 2 Easy 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+Nov 22,Week 6,L2,"DSA: Maths Basics, Pseudo Code & String Basics",MCQs (DSA concepts) + Coding - Problem Solving (math-based & string-basics problems),"20 DSA MCQs
+DSA Coding: 2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+Nov 29,Week 7,L2,"DSA: Recursion (Advanced), Sorting ","MCQs (DSA concepts) + Coding - Problem Solving (advanced recursion,  sorting problems)","20 DSA MCQs
+DSA Coding: 2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+Nov 29,Week 8 + Week 9,L1,DSA: Arrray Hashing,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding: 2 Easy",50 mins,"MCQs - 15
+Coding - 20","MCQs - 75%
+Coding - 50%"
+,Week 10 ,L2,DSA: Array Hashing,Coding - Problem Solving,DSA Coding:  2 Medium 1 Hard,70 mins,Coding- 60,Coding - 55%
+,Week 11 + Week 12,L2,DSA: String Hashing,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+,Week 13 + Week 14,L2,DSA: Two Pointers & Sliding Window,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy",50 mins,"MCQs - 15
+Coding - 20","MCQs - 75%
+Coding - 50%"
+,Week 15,L2,DSA: Two Pointers & Sliding Window,Coding - Problem Solving,DSA Coding:  2 Medium 1 Hard,70 mins,Coding- 60,Coding - 55%
+,Week 16,L2/L3,"DSA: Sorting and Greedy, Binary Search",MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium, 1 Hard",100 mins,"MCQs - 15
+Coding- 60","MCQs - 75%
+Coding - 55%"
+,Week 17 + Week 18,L3,"DSA: Linket List, Stack & Queues",MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+,Week 19,L3,DSA:  BST,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+,Week 20,L3,DSA: Heaps & intervals,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+,Week 21,L4,DSA: Graphs,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+,Week 22,L4,DSA: Dynamic Programming,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
+,Week 23,L4,DSA: Backtracking & Advanced Strings,MCQa (DSA concepts) + Coding - Problem Solving ,"20 DSA MCQs
+DSA Coding:  2 Easy, 1 Medium",70 mins,"MCQs - 15
+Coding - 40","MCQs - 75%
+Coding - 55%"
